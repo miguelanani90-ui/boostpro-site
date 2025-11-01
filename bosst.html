@@ -171,7 +171,7 @@
   </footer>
 
   <script>
-    const pricingPer100 = { likes: 1.5, followers: 2.5, reactions: 2.0 }; // prix en USD pour 100 unités (exemple)
+    const pricingPer100 = { likes: 1.5, followers: 2.5, reactions: 2.0 };
 
     function calcEstimate(){
       const type = document.getElementById('serviceType').value;
@@ -211,14 +211,8 @@
         estUSD: calcEstimate()
       };
 
-      // ATTENTION: Ce fichier est un template front-end. Pour fonctionner en production,
-      // vous devez implémenter un back-end sécurisé qui reçoit les commandes, vérifie les paiements,
-      // et déclenche les services de livraison. Ici nous simulons l'envoi.
-
       localStorage.setItem('lastOrder', JSON.stringify(payload));
-      alert('Commande reçue. Merci !\nMontant estimé: ' + payload.estUSD + ' USD.\nEnvoyez la preuve de paiement (ID TX ou capture) dans le champ "Note" ou via WhatsApp.');
-      // Réinitialiser partiellement
-      //document.getElementById('orderForm').reset(); // garder pour développement
+      alert('Commande reçue. Merci !\nMontant estimé: ' + payload.estUSD + ' USD.\nEnvoyez la preuve de paiement (ID TX ou capture) dans la zone Note ou via WhatsApp.');
     }
 
     function showHowToPay(){
@@ -227,107 +221,3 @@
   </script>
 </body>
 </html>
-
-<!-- BACKEND (server.js) - Exemple Node.js + Express -->
-<!--
-Instructions:
-1) Crée un dossier, place ce fichier server.js et package.json fournis.
-2) Exécute: npm install
-3) Lancer: node server.js (ou nodemon server.js)
-4) Le back-end écoute POST /api/order et sauvegarde les commandes dans orders.json
-
-Attention: Ceci est un exemple pédagogique. En production, tu dois ajouter:
-- Validation stricte côté serveur
-- HTTPS, authentification, protection contre les injections
-- Vérification réelle des paiements (via API MTN / explorateur BSC pour TX)
-- Stockage sécurisé (base de données) et journalisation
--->
-
-<pre><code>// server.js
-const express = require('express');
-const fs = require('fs');
-const path = require('path');
-const bodyParser = require('body-parser');
-const helmet = require('helmet');
-
-const app = express();
-app.use(helmet());
-app.use(bodyParser.json());
-
-const DATA_FILE = path.join(__dirname, 'orders.json');
-
-function loadOrders(){
-  try{
-    const raw = fs.readFileSync(DATA_FILE,'utf8');
-    return JSON.parse(raw);
-  }catch(e){
-    return [];
-  }
-}
-
-function saveOrders(orders){
-  fs.writeFileSync(DATA_FILE, JSON.stringify(orders,null,2));
-}
-
-app.post('/api/order', (req,res) => {
-  const { type, link, qty, speed, name, contact, note, estUSD } = req.body || {};
-
-  // Validation basique
-  if(!type || !link || !qty || !name){
-    return res.status(400).json({error:'Paramètres manquants'});
-  }
-
-  const order = {
-    id: 'ord_' + Date.now(),
-    type, link, qty, speed, name, contact, note, estUSD,
-    status: 'pending',
-    createdAt: new Date().toISOString()
-  };
-
-  const orders = loadOrders();
-  orders.push(order);
-  saveOrders(orders);
-
-  // Réponse minimale; en production, tu enverras un email/WhatsApp ou déclenchera un worker
-  res.json({success:true, orderId: order.id});
-});
-
-app.get('/api/orders', (req,res)=>{
-  const orders = loadOrders();
-  res.json({count: orders.length, orders});
-});
-
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, ()=>console.log('Server started on port', PORT));
-</code></pre>
-
-<pre><code>// package.json
-{
-  "name": "boostpro-backend",
-  "version": "1.0.0",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "dependencies": {
-    "express": "^4.18.2",
-    "body-parser": "^1.20.2",
-    "helmet": "^6.0.1"
-  }
-}
-</code></pre>
-
-<!-- Exemples d'intégration front-end -->
-<!-- Remplace la fonction handleSubmit côté front par un fetch vers /api/order -->
-<pre><code>// extrait front-end (fetch)
-fetch('/api/order', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(payload)
-}).then(r=>r.json()).then(j=>{
-  if(j.success) alert('Commande enregistrée: ' + j.orderId);
-  else alert('Erreur');
-}).catch(err=>{alert('Erreur réseau');});
-</code></pre>
-
-<!-- Fin du complément backend -->
