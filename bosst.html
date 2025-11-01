@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BoostPro — Boostez vos abonnés & likes Facebook</title>
+  <style>
+    :root{--accent:#0b74de;--bg:#f6f8fb;--card:#ffffff;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin:0; background:var(--bg); color:#0f1724}
+    header{background:linear-gradient(90deg,#0b74de, #2563eb); color:#fff; padding:28px 20px}
+    .container{max-width:980px;margin:20px auto;padding:0 16px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:8px 0 0;color:#e6f0ff}
+
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:20px;margin-top:20px}
+    .card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(11,55,120,0.08)}
+
+    .service{display:flex;flex-direction:column;gap:12px}
+    .services-list{display:flex;gap:12px;flex-wrap:wrap}
+    .service-item{flex:1 1 170px;background:#f8fafc;border-radius:10px;padding:12px;border:1px solid #eef2ff}
+    .service-item h3{margin:0;font-size:14px}
+    .service-item p{margin:6px 0 0;color:var(--muted);font-size:13px}
+
+    label{display:block;font-size:13px;margin-bottom:6px;color:#111827}
+    input[type="text"], input[type="email"], input[type="number"], textarea, select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6eefc;background:#fff}
+    button{background:var(--accent);color:#fff;border:0;padding:10px 14px;border-radius:10px;cursor:pointer}
+    .muted{color:var(--muted);font-size:13px}
+
+    .payment-info{display:flex;flex-direction:column;gap:10px}
+    .pay-row{display:flex;gap:8px;align-items:center}
+    .chip{background:#f3f4f6;padding:10px;border-radius:8px;border:1px dashed #e6eefc;flex:1}
+    .copy-btn{background:transparent;border:1px solid #e6eefc;padding:8px;border-radius:8px;cursor:pointer}
+
+    footer{max-width:980px;margin:28px auto;padding:18px 16px;color:var(--muted);font-size:13px}
+
+    @media (max-width:880px){.grid{grid-template-columns:1fr}.container{padding:0 12px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="brand">
+        <div class="logo">BP</div>
+        <div>
+          <h1>BoostPro — Boostez vos abonnés & likes Facebook</h1>
+          <p class="lead">Service simple — Choisissez, payez et recevez. Paiement MTN & BNB (BEP-20).</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <section class="card">
+        <h2 style="margin-top:0">Commander un boost</h2>
+        <p class="muted">Remplissez les informations ci-dessous. Après paiement, envoyez la preuve pour traitement.</p>
+
+        <form id="orderForm" class="service" onsubmit="return handleSubmit(event)">
+          <div>
+            <label for="serviceType">Type de service</label>
+            <select id="serviceType" required>
+              <option value="likes">Likes sur une publication</option>
+              <option value="followers">Abonnés pour un profil</option>
+              <option value="reactions">Réactions (Love, Wow, etc.)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="profileLink">Lien Facebook / ID (ex: https://facebook.com/nomprofil)</label>
+            <input id="profileLink" type="text" placeholder="Coller le lien de la page ou publication" required />
+          </div>
+
+          <div style="display:flex;gap:10px">
+            <div style="flex:1">
+              <label for="quantity">Quantité</label>
+              <input id="quantity" type="number" min="10" step="1" value="100" required />
+            </div>
+            <div style="width:140px">
+              <label for="speed">Vitesse</label>
+              <select id="speed">
+                <option value="normal">Normale</option>
+                <option value="fast">Rapide (+30%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="clientName">Votre nom (ou pseudo)</label>
+            <input id="clientName" type="text" placeholder="Nom pour la commande" required />
+          </div>
+
+          <div>
+            <label for="contact">Contact (email ou WhatsApp)</label>
+            <input id="contact" type="text" placeholder="Email ou numéro WhatsApp" />
+          </div>
+
+          <div>
+            <label for="note">Note / Preuve de paiement (optionnel)</label>
+            <textarea id="note" rows="3" placeholder="Copier le reçu ou l'ID de transaction après paiement"></textarea>
+          </div>
+
+          <div style="display:flex;gap:10px;align-items:center">
+            <div style="flex:1">
+              <p class="muted">Montant estimé: <strong id="estimated">Calculer après saisie</strong></p>
+            </div>
+            <button type="submit">Passer la commande</button>
+          </div>
+        </form>
+
+        <hr style="margin:18px 0;border:none;border-top:1px solid #eef2ff" />
+
+        <h3 style="margin:0 0 8px 0">Instructions de paiement</h3>
+        <p class="muted">Choisissez l'une des options ci-dessous et envoyez-nous la preuve via le champ "Note" ou via WhatsApp.</p>
+
+        <div class="payment-info">
+          <div class="pay-row">
+            <div class="chip">
+              <strong>MTN Mobile Money (Bénin)</strong>
+              <div class="muted" style="margin-top:6px">Numéro: <span id="mtn">0159904353</span></div>
+              <div class="muted" style="font-size:12px;margin-top:6px">Envoyez le montant exact et copiez l'ID de transaction dans la commande.</div>
+            </div>
+            <button class="copy-btn" onclick="copyToClipboard('0159904353')">Copier</button>
+          </div>
+
+          <div class="pay-row">
+            <div class="chip">
+              <strong>Crypto — BNB (BEP-20)</strong>
+              <div class="muted" style="margin-top:6px">Adresse: <span id="bnb">0xB8390B4E4172f7E60cc3f9Fa4aadd85732Fc84D6</span></div>
+              <div class="muted" style="font-size:12px;margin-top:6px">Pour paiements internationaux. Inclure l'ID TX dans la commande.</div>
+            </div>
+            <button class="copy-btn" onclick="copyToClipboard('0xB8390B4E4172f7E60cc3f9Fa4aadd85732Fc84D6')">Copier</button>
+          </div>
+        </div>
+
+        <p class="muted" style="margin-top:12px;font-size:12px">Note légale: Nous ne garantissons pas les politiques de tiers et déclinons toute responsabilité en cas de suspension de compte par Facebook. Utilisez ce service en accord avec les conditions des plateformes.</p>
+
+      </section>
+
+      <aside class="card">
+        <h3 style="margin-top:0">Résumé & FAQ</h3>
+        <div style="margin-top:10px">
+          <p class="muted"><strong>Délais:</strong> Les boost commencent généralement 1–48h après validation du paiement.</p>
+          <p class="muted"><strong>Remboursement:</strong> Pas de remboursement après démarrage — contactez-nous si un problème technique survient.</p>
+          <p class="muted"><strong>Sécurité:</strong> Nous demandons uniquement le lien et la preuve de paiement. Aucun mot de passe demandé.</p>
+        </div>
+
+        <hr style="margin:12px 0;border:none;border-top:1px solid #eef2ff" />
+
+        <h4>Contact rapide</h4>
+        <p class="muted">WhatsApp: <strong>+229 6150XXXX</strong> (exemple)</p>
+        <p class="muted">Email: <strong>support@boostpro.example</strong></p>
+
+        <div style="margin-top:14px">
+          <button onclick="showHowToPay()">Comment payer & envoyer preuve</button>
+        </div>
+      </aside>
+    </div>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>© <strong>BoostPro</strong> — Tous droits réservés</div>
+        <div class="muted">Conçu pour démonstration. N'utilisez qu'avec des comptes dont vous êtes propriétaire.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const pricingPer100 = { likes: 1.5, followers: 2.5, reactions: 2.0 }; // prix en USD pour 100 unités (exemple)
+
+    function calcEstimate(){
+      const type = document.getElementById('serviceType').value;
+      const qty = Number(document.getElementById('quantity').value) || 0;
+      const speed = document.getElementById('speed').value;
+      const base = pricingPer100[type] || 2;
+      const est = (qty/100) * base * (speed === 'fast' ? 1.3 : 1);
+      return est.toFixed(2);
+    }
+
+    function updateEstimate(){
+      const e = document.getElementById('estimated');
+      e.textContent = calcEstimate() + ' USD (est.)';
+    }
+
+    document.getElementById('serviceType').addEventListener('change', updateEstimate);
+    document.getElementById('quantity').addEventListener('input', updateEstimate);
+    document.getElementById('speed').addEventListener('change', updateEstimate);
+    updateEstimate();
+
+    function copyToClipboard(text){
+      navigator.clipboard?.writeText(text).then(()=>{
+        alert('Copié: ' + text);
+      }).catch(()=>{prompt('Copiez manuellement:', text)});
+    }
+
+    function handleSubmit(e){
+      e.preventDefault();
+      const payload = {
+        type: document.getElementById('serviceType').value,
+        link: document.getElementById('profileLink').value,
+        qty: document.getElementById('quantity').value,
+        speed: document.getElementById('speed').value,
+        name: document.getElementById('clientName').value,
+        contact: document.getElementById('contact').value,
+        note: document.getElementById('note').value,
+        estUSD: calcEstimate()
+      };
+
+      // ATTENTION: Ce fichier est un template front-end. Pour fonctionner en production,
+      // vous devez implémenter un back-end sécurisé qui reçoit les commandes, vérifie les paiements,
+      // et déclenche les services de livraison. Ici nous simulons l'envoi.
+
+      localStorage.setItem('lastOrder', JSON.stringify(payload));
+      alert('Commande reçue. Merci !\nMontant estimé: ' + payload.estUSD + ' USD.\nEnvoyez la preuve de paiement (ID TX ou capture) dans le champ "Note" ou via WhatsApp.');
+      // Réinitialiser partiellement
+      //document.getElementById('orderForm').reset(); // garder pour développement
+    }
+
+    function showHowToPay(){
+      alert('MTN: Envoyez le montant exact au numéro 0159904353 et copiez l\'ID de transaction.\n\nCrypto: Envoyez BNB (BEP-20) à 0xB8390B4E4172f7E60cc3f9Fa4aadd85732Fc84D6 et copiez l\'ID TX.');
+    }
+  </script>
+</body>
+</html>
+
+<!-- BACKEND (server.js) - Exemple Node.js + Express -->
+<!--
+Instructions:
+1) Crée un dossier, place ce fichier server.js et package.json fournis.
+2) Exécute: npm install
+3) Lancer: node server.js (ou nodemon server.js)
+4) Le back-end écoute POST /api/order et sauvegarde les commandes dans orders.json
+
+Attention: Ceci est un exemple pédagogique. En production, tu dois ajouter:
+- Validation stricte côté serveur
+- HTTPS, authentification, protection contre les injections
+- Vérification réelle des paiements (via API MTN / explorateur BSC pour TX)
+- Stockage sécurisé (base de données) et journalisation
+-->
+
+<pre><code>// server.js
+const express = require('express');
+const fs = require('fs');
+const path = require('path');
+const bodyParser = require('body-parser');
+const helmet = require('helmet');
+
+const app = express();
+app.use(helmet());
+app.use(bodyParser.json());
+
+const DATA_FILE = path.join(__dirname, 'orders.json');
+
+function loadOrders(){
+  try{
+    const raw = fs.readFileSync(DATA_FILE,'utf8');
+    return JSON.parse(raw);
+  }catch(e){
+    return [];
+  }
+}
+
+function saveOrders(orders){
+  fs.writeFileSync(DATA_FILE, JSON.stringify(orders,null,2));
+}
+
+app.post('/api/order', (req,res) => {
+  const { type, link, qty, speed, name, contact, note, estUSD } = req.body || {};
+
+  // Validation basique
+  if(!type || !link || !qty || !name){
+    return res.status(400).json({error:'Paramètres manquants'});
+  }
+
+  const order = {
+    id: 'ord_' + Date.now(),
+    type, link, qty, speed, name, contact, note, estUSD,
+    status: 'pending',
+    createdAt: new Date().toISOString()
+  };
+
+  const orders = loadOrders();
+  orders.push(order);
+  saveOrders(orders);
+
+  // Réponse minimale; en production, tu enverras un email/WhatsApp ou déclenchera un worker
+  res.json({success:true, orderId: order.id});
+});
+
+app.get('/api/orders', (req,res)=>{
+  const orders = loadOrders();
+  res.json({count: orders.length, orders});
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, ()=>console.log('Server started on port', PORT));
+</code></pre>
+
+<pre><code>// package.json
+{
+  "name": "boostpro-backend",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "body-parser": "^1.20.2",
+    "helmet": "^6.0.1"
+  }
+}
+</code></pre>
+
+<!-- Exemples d'intégration front-end -->
+<!-- Remplace la fonction handleSubmit côté front par un fetch vers /api/order -->
+<pre><code>// extrait front-end (fetch)
+fetch('/api/order', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(payload)
+}).then(r=>r.json()).then(j=>{
+  if(j.success) alert('Commande enregistrée: ' + j.orderId);
+  else alert('Erreur');
+}).catch(err=>{alert('Erreur réseau');});
+</code></pre>
+
+<!-- Fin du complément backend -->
